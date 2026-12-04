@@ -55,6 +55,10 @@ grep -Fq "[self::class, 'block_native_login_post_early']" "$PLUGIN" || {
     echo 'ERROR: early native login POST blocker is missing.' >&2
     exit 1
 }
+grep -Fq "[self::class, 'filter_oidc_remember_me']" "$PLUGIN" || {
+    echo 'ERROR: Keycloak remember-me propagation filter is missing.' >&2
+    exit 1
+}
 grep -Fq "[self::class, 'filter_xmlrpc_authentication_enabled']" "$PLUGIN" || {
     echo 'ERROR: XML-RPC authentication filter is missing.' >&2
     exit 1

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.33
+ * Version: 0.6.34
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -76,6 +76,30 @@ final class WP_OIDC_Keycloak_Integration
         'WP_OIDC_KEYCLOAK_LOGIN_AUDIT' =>
             'OMNIATV_KEYCLOAK_LOGIN_AUDIT',
     ];
+
+    /**
+     * Keycloak "Remember me" propagation to the WordPress auth cookie.
+     *
+     * OpenID Connect Generic always creates a non-persistent WordPress
+     * session (browser-session cookie, 2-day token) unless the
+     * openid-connect-generic-remember-me filter returns true. Keycloak
+     * reports a "Remember me" SSO session through a refresh-token
+     * lifetime longer than the ordinary SSO idle timeout.
+     */
+    private const REMEMBER_ME_FLAG = 'WP_OIDC_KEYCLOAK_HONOR_REMEMBER_ME';
+    private const REMEMBER_ME_DAYS_SETTING =
+        'WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS';
+    private const REMEMBER_ME_THRESHOLD_SETTING =
+        'WP_OIDC_KEYCLOAK_REMEMBER_ME_MIN_REFRESH_SECONDS';
+    private const REMEMBER_ME_DEFAULT_DAYS = 365;
+    private const REMEMBER_ME_MAX_DAYS = 3650;
+    private const REMEMBER_ME_DEFAULT_THRESHOLD = 43200;
+
+    /**
+     * Set only for the request in which an OIDC login was classified as
+     * a Keycloak "Remember me" login.
+     */
+    private static bool $rememberMeLoginInProgress = false;
 
     private const META_PREFIX = '_wp_oidc_keycloak_';
     private const LEGACY_META_PREFIX = '_omniatv_keycloak_';
@@ -713,6 +737,25 @@ final class WP_OIDC_Keycloak_Integration
             ],
             20,
             1
+        );
+
+        /*
+         * Propagate an explicit Keycloak "Remember me" choice to the
+         * WordPress auth cookie. Requires upstream token refresh so a
+         * terminated Keycloak session still ends the WordPress session.
+         */
+        add_filter(
+            'openid-connect-generic-remember-me',
+            [self::class, 'filter_oidc_remember_me'],
+            20,
+            3
+        );
+
+        add_filter(
+            'auth_cookie_expiration',
+            [self::class, 'filter_remember_me_cookie_expiration'],
+            20,
+            3
         );
 
         add_filter(
@@ -1952,6 +1995,103 @@ final class WP_OIDC_Keycloak_Integration
         }
 
         return false;
+    }
+
+    /**
+     * Report whether Keycloak "Remember me" logins should create a
+     * persistent WordPress auth cookie. Enabled unless explicitly
+     * disabled, and only when upstream token refresh is enabled.
+     */
+    public static function remember_me_propagation_enabled(): bool
+    {
+        if (
+            defined(self::REMEMBER_ME_FLAG) &&
+            constant(self::REMEMBER_ME_FLAG) !== true
+        ) {
+            return false;
+        }
+
+        $settings = get_option('openid_connect_generic_settings', []);
+
+        return
+            is_array($settings) &&
+            !empty($settings['token_refresh_enable']);
+    }
+
+    private static function remember_me_cookie_seconds(): int
+    {
+        $days = defined(self::REMEMBER_ME_DAYS_SETTING)
+            ? (int) constant(self::REMEMBER_ME_DAYS_SETTING)
+            : self::REMEMBER_ME_DEFAULT_DAYS;
+
+        $days = max(1, min(self::REMEMBER_ME_MAX_DAYS, $days));
+
+        return $days * DAY_IN_SECONDS;
+    }
+
+    private static function remember_me_refresh_threshold(): int
+    {
+        $threshold = defined(self::REMEMBER_ME_THRESHOLD_SETTING)
+            ? (int) constant(self::REMEMBER_ME_THRESHOLD_SETTING)
+            : self::REMEMBER_ME_DEFAULT_THRESHOLD;
+
+        return max(HOUR_IN_SECONDS, $threshold);
+    }
+
+    /**
+     * Classify an OIDC login as a Keycloak "Remember me" login from the
+     * refresh-token lifetime in the token response. Pure apart from the
+     * per-request flag consumed by the cookie-expiration filter.
+     *
+     * @param mixed $remember
+     * @param mixed $user
+     * @param mixed $tokenResponse
+     */
+    public static function filter_oidc_remember_me(
+        $remember,
+        $user = null,
+        $tokenResponse = null
+    ): bool {
+        $remember = (bool) $remember;
+
+        if (
+            !is_array($tokenResponse) ||
+            !self::remember_me_propagation_enabled()
+        ) {
+            return $remember;
+        }
+
+        $refreshLifetime =
+            (int) ($tokenResponse['refresh_expires_in'] ?? 0);
+
+        if ($refreshLifetime > self::remember_me_refresh_threshold()) {
+            self::$rememberMeLoginInProgress = true;
+            return true;
+        }
+
+        return $remember;
+    }
+
+    /**
+     * Extend the auth cookie only for the OIDC login classified above.
+     * Native WordPress logins keep the core 2/14-day lifetimes.
+     *
+     * @param mixed $length
+     * @param mixed $userId
+     * @param mixed $remember
+     */
+    public static function filter_remember_me_cookie_expiration(
+        $length,
+        $userId = 0,
+        $remember = false
+    ): int {
+        $length = (int) $length;
+
+        if (!$remember || !self::$rememberMeLoginInProgress) {
+            return $length;
+        }
+
+        return max($length, self::remember_me_cookie_seconds());
     }
 
     /**

@@ -64,7 +64,11 @@ define('WP_OIDC_KEYCLOAK_BLOCK_NATIVE_AUTHENTICATION', true);
 define('WP_OIDC_KEYCLOAK_BLOCK_XMLRPC_AUTHENTICATION', false);
 define('WP_OIDC_KEYCLOAK_SYNC_WORDPRESS_ATTRIBUTES', true);
 define('WP_OIDC_KEYCLOAK_LOGIN_AUDIT', false);
+define('WP_OIDC_KEYCLOAK_HONOR_REMEMBER_ME', true);
+define('WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS', 365);
 ```
+
+`WP_OIDC_KEYCLOAK_HONOR_REMEMBER_ME` is enabled unless defined as false. When the user ticks "Remember me" in Keycloak, the WordPress auth cookie becomes persistent for `WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS` days (default 365, maximum 3650) instead of a browser-session cookie with a 2-day token. A login counts as "Remember me" when the token response's `refresh_expires_in` exceeds `WP_OIDC_KEYCLOAK_REMEMBER_ME_MIN_REFRESH_SECONDS` (default 43200); set it above the realm's ordinary SSO idle timeout and below its "Remember me" idle timeout. The feature is active only when token refresh is enabled in OpenID Connect Generic, so ending the Keycloak session (logout elsewhere, idle or maximum lifetime, disabled account) still ends the WordPress session at the next token refresh.
 
 
 ### Legacy feature-flag fallback during migration
