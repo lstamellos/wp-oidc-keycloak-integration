@@ -1,0 +1,843 @@
+/*
+ * OmniaTV login theme (omniatv-v2).
+ *
+ * Colours follow omniatv.com: the dark set is the site's dark mode, the light
+ * set its light pages. keycloak.v2 adds .pf-v5-theme-dark to <html> when the
+ * device prefers dark, so both sets switch with the device setting.
+ * The OmniaTV top bar stays #333435 in both, as on the site.
+ */
+
+@font-face {
+    font-family: "Cera GR";
+    src: url("../fonts/CeraGR-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Cera GR";
+    src: url("../fonts/CeraGR-Black.otf") format("opentype");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ---------- Tokens ---------- */
+
+html:root {
+    --omnia-font: "Cera GR", "Helvetica Neue", Arial, sans-serif;
+    --omnia-header: #333435;
+    --omnia-header-text: #f2f2f2;
+    --omnia-header-muted: #c3c8cc;
+
+    --omnia-accent: #00a1b9;
+    --omnia-accent-hover: #21b9ce;
+    --omnia-accent-active: #0092a8;
+    --omnia-on-accent: #121416;
+    --omnia-focus-ring: rgba(0, 161, 185, 0.34);
+
+    --omnia-radius: 6px;
+    --omnia-radius-card: 8px;
+
+    /* light */
+    --omnia-bg: #f2f3f4;
+    --omnia-surface: #ffffff;
+    --omnia-surface-soft: #f5f6f7;
+    --omnia-input: #ffffff;
+    --omnia-border: #dde1e4;
+    --omnia-border-input: #b9c0c5;
+    --omnia-border-input-hover: #7d868c;
+    --omnia-text: #151719;
+    --omnia-text-strong: #000000;
+    --omnia-muted: #5b636a;
+    --omnia-link: #00788a;
+    --omnia-link-hover: #005f6e;
+    --omnia-danger: #c9190b;
+    --omnia-danger-soft: #fdeceb;
+    --omnia-success: #1e7a34;
+    --omnia-success-soft: #e9f5ec;
+    --omnia-warning: #8a5a00;
+    --omnia-warning-soft: #fdf4e3;
+    --omnia-info-soft: #e6f6f8;
+    --omnia-shadow: 0 1px 2px rgba(21, 23, 25, 0.06), 0 8px 24px rgba(21, 23, 25, 0.06);
+
+    /* Map PatternFly 5 globals so stock pages pick up the same look. */
+    --pf-v5-global--FontFamily--text: var(--omnia-font);
+    --pf-v5-global--FontFamily--heading: var(--omnia-font);
+    --pf-v5-global--FontFamily--sans-serif: var(--omnia-font);
+    --pf-v5-global--primary-color--100: var(--omnia-link);
+    --pf-v5-global--primary-color--200: var(--omnia-link-hover);
+    --pf-v5-global--active-color--100: var(--omnia-accent);
+    --pf-v5-global--link--Color: var(--omnia-link);
+    --pf-v5-global--link--Color--hover: var(--omnia-link-hover);
+    --pf-v5-global--Color--100: var(--omnia-text);
+    --pf-v5-global--Color--200: var(--omnia-muted);
+    --pf-v5-global--BackgroundColor--100: var(--omnia-surface);
+    --pf-v5-global--BackgroundColor--200: var(--omnia-surface-soft);
+    --pf-v5-global--BorderColor--100: var(--omnia-border);
+    --pf-v5-global--BorderColor--300: var(--omnia-border);
+    --pf-v5-global--danger-color--100: var(--omnia-danger);
+    --pf-v5-global--success-color--100: var(--omnia-success);
+}
+
+html.pf-v5-theme-dark:root {
+    --omnia-bg: #121416;
+    --omnia-surface: #171a1d;
+    --omnia-surface-soft: #1e2226;
+    --omnia-input: #1b1f23;
+    --omnia-border: #2a2f33;
+    --omnia-border-input: #353b40;
+    --omnia-border-input-hover: #5d666d;
+    --omnia-text: #e7eaec;
+    --omnia-text-strong: #ffffff;
+    --omnia-muted: #aab1b6;
+    --omnia-link: #5bc8d8;
+    --omnia-link-hover: #21b9ce;
+    --omnia-danger: #fe5142;
+    --omnia-danger-soft: rgba(254, 81, 66, 0.12);
+    --omnia-success: #5ba352;
+    --omnia-success-soft: rgba(91, 163, 82, 0.14);
+    --omnia-warning: #f0ab00;
+    --omnia-warning-soft: rgba(240, 171, 0, 0.12);
+    --omnia-info-soft: rgba(0, 161, 185, 0.14);
+    --omnia-shadow: none;
+}
+
+/* ---------- Page ---------- */
+
+html.login-pf,
+html.login-pf body {
+    height: auto;
+    min-height: 100%;
+}
+
+body.omnia-body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--omnia-bg) !important;
+    background-image: none !important;
+    color: var(--omnia-text);
+    font-family: var(--omnia-font);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.omnia-body a {
+    color: var(--omnia-link);
+    text-decoration: none;
+}
+
+.omnia-body a:hover {
+    color: var(--omnia-link-hover);
+    text-decoration: underline;
+}
+
+.omnia-body :focus-visible {
+    outline: 2px solid var(--omnia-accent);
+    outline-offset: 2px;
+}
+
+/* Top bar, as the omniatv.com header */
+.omnia-topbar {
+    flex-shrink: 0;
+    height: 64px;
+    box-sizing: border-box;
+    padding: 0 clamp(16px, 4vw, 32px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--omnia-header);
+    color: var(--omnia-header-text);
+}
+
+.omnia-logo {
+    display: block;
+    line-height: 0;
+    border-radius: 4px;
+}
+
+.omnia-logo img {
+    display: block;
+    width: auto;
+    height: 36px;
+}
+
+.omnia-lang {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 14px;
+}
+
+.omnia-lang__item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+}
+
+.omnia-body .omnia-lang a.omnia-lang__item {
+    color: var(--omnia-header-muted);
+}
+
+.omnia-body .omnia-lang a.omnia-lang__item:hover {
+    color: #ffffff;
+}
+
+.omnia-lang__item--current {
+    color: #ffffff;
+    font-weight: 900;
+}
+
+.omnia-lang__sep {
+    color: #858d93;
+}
+
+/* Main column */
+.omnia-main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 48px 16px 32px;
+}
+
+/* ---------- Card ---------- */
+
+.omnia-body .omnia-card {
+    /* neutralise PatternFly's .pf-v5-c-login__main */
+    grid-area: auto;
+    align-self: center;
+    margin: 0;
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    background: var(--omnia-surface);
+    color: var(--omnia-text);
+    border: 1px solid var(--omnia-border);
+    border-top: 3px solid var(--omnia-accent);
+    border-radius: var(--omnia-radius-card);
+    box-shadow: var(--omnia-shadow);
+    padding: 32px 40px 32px;
+}
+
+.omnia-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 24px;
+}
+
+.omnia-body .omnia-title {
+    margin: 0;
+    font-family: var(--omnia-font);
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--omnia-text-strong);
+}
+
+.omnia-subtitle,
+.omnia-lead {
+    margin: 0;
+    color: var(--omnia-muted);
+    font-size: 15px;
+}
+
+.omnia-lead {
+    margin-bottom: 20px;
+}
+
+.omnia-body .omnia-card__body.pf-v5-c-login__main-body {
+    padding: 0;
+}
+
+.omnia-body .pf-v5-c-login__main-footer {
+    padding: 0;
+}
+
+.omnia-oneaccount {
+    margin: 0;
+    max-width: 420px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--omnia-muted);
+}
+
+/* Footer */
+.omnia-footer {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 20px;
+    padding: 0 16px 28px;
+    font-size: 12px;
+    color: var(--omnia-muted);
+}
+
+.omnia-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 20px;
+}
+
+.omnia-body .omnia-footer a {
+    color: var(--omnia-muted);
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+}
+
+.omnia-body .omnia-footer a:hover {
+    color: var(--omnia-text);
+}
+
+/* ---------- Forms ---------- */
+
+.omnia-body .pf-v5-c-form {
+    --pf-v5-c-form--GridGap: 18px;
+    gap: 18px;
+}
+
+.omnia-body .pf-v5-c-form__group-label {
+    padding-bottom: 6px;
+}
+
+.omnia-body .pf-v5-c-form__label,
+.omnia-body .pf-v5-c-form__label-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--omnia-text);
+}
+
+.omnia-body .pf-v5-c-form__label-required {
+    color: var(--omnia-danger);
+    margin-left: 2px;
+}
+
+.omnia-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.omnia-forgot {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Text fields: one real border instead of PatternFly's ::before/::after pair */
+.omnia-body .pf-v5-c-form-control {
+    --pf-v5-c-form-control--Color: var(--omnia-text);
+    --pf-v5-c-form-control--BackgroundColor: var(--omnia-input);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    background: var(--omnia-input);
+    color: var(--omnia-text);
+    border: 1px solid var(--omnia-border-input);
+    border-radius: var(--omnia-radius);
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.omnia-body .pf-v5-c-form-control::before,
+.omnia-body .pf-v5-c-form-control::after {
+    display: none;
+}
+
+.omnia-body .pf-v5-c-form-control:hover {
+    border-color: var(--omnia-border-input-hover);
+}
+
+.omnia-body .pf-v5-c-form-control:focus-within {
+    border-color: var(--omnia-accent);
+    box-shadow: 0 0 0 3px var(--omnia-focus-ring);
+}
+
+.omnia-body .pf-v5-c-form-control.pf-m-error {
+    border-color: var(--omnia-danger);
+}
+
+.omnia-body .pf-v5-c-form-control > input,
+.omnia-body .pf-v5-c-form-control > select,
+.omnia-body .pf-v5-c-form-control > textarea {
+    width: 100%;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: var(--omnia-font);
+    font-size: 16px; /* 16px keeps iOS from zooming in */
+}
+
+.omnia-body .pf-v5-c-form-control > input::placeholder {
+    color: var(--omnia-muted);
+}
+
+.omnia-body .pf-v5-c-form-control.pf-m-readonly {
+    background: var(--omnia-surface-soft);
+}
+
+.omnia-body .pf-v5-c-form-control__utilities {
+    padding-right: 12px;
+    color: var(--omnia-danger);
+}
+
+/* Password field + eye button read as one field */
+.omnia-body .pf-v5-c-input-group {
+    display: flex;
+    border-radius: var(--omnia-radius);
+    transition: box-shadow 0.12s ease;
+}
+
+.omnia-body .pf-v5-c-input-group:focus-within {
+    box-shadow: 0 0 0 3px var(--omnia-focus-ring);
+}
+
+.omnia-body .pf-v5-c-input-group .pf-v5-c-form-control:focus-within {
+    box-shadow: none;
+}
+
+.omnia-body .pf-v5-c-input-group > .pf-v5-c-input-group__item:first-child .pf-v5-c-form-control {
+    border-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.omnia-body .pf-v5-c-input-group > .pf-v5-c-input-group__item:last-child .pf-v5-c-button.pf-m-control,
+.omnia-body .pf-v5-c-input-group > .pf-v5-c-input-group__item + .pf-v5-c-input-group__item .pf-v5-c-button.pf-m-control {
+    border-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.omnia-body .pf-v5-c-input-group > .pf-v5-c-input-group__item:first-child .pf-v5-c-button.pf-m-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-control {
+    min-width: 44px;
+    min-height: 44px;
+    background: var(--omnia-input);
+    color: var(--omnia-muted);
+    border: 1px solid var(--omnia-border-input);
+    border-radius: var(--omnia-radius);
+}
+
+.omnia-body .pf-v5-c-button.pf-m-control::after {
+    display: none;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-control:hover {
+    color: var(--omnia-text);
+}
+
+.omnia-body .pf-v5-c-input-group:has(.pf-m-error) .pf-v5-c-button.pf-m-control {
+    border-color: var(--omnia-danger);
+}
+
+.omnia-body .pf-v5-c-input-group:focus-within .pf-v5-c-form-control,
+.omnia-body .pf-v5-c-input-group:focus-within .pf-v5-c-button.pf-m-control {
+    border-color: var(--omnia-accent);
+}
+
+/* Errors and hints */
+.omnia-body .pf-v5-c-helper-text__item-text,
+.omnia-body .kc-feedback-text {
+    font-size: 13px;
+}
+
+.omnia-body .pf-v5-c-helper-text__item.pf-m-error,
+.omnia-body .pf-v5-c-helper-text__item-text.pf-m-error,
+.omnia-body .pf-m-error .pf-v5-c-helper-text__item-text,
+.omnia-field-error {
+    color: var(--omnia-danger);
+}
+
+.omnia-field-error {
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+.omnia-hint {
+    margin: -10px 0 0;
+    font-size: 13px;
+    color: var(--omnia-muted);
+}
+
+.omnia-hint--after-button {
+    margin: 10px 0 0;
+    line-height: 1.45;
+}
+
+.omnia-body #kc-register-form .pf-v5-c-form__group .omnia-hint {
+    margin-top: 6px;
+}
+
+/* Checkboxes */
+.omnia-body .pf-v5-c-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+/* stock field.checkbox nests a label.pf-v5-c-check inside div.pf-v5-c-check */
+.omnia-body .pf-v5-c-check > label.pf-v5-c-check {
+    align-items: center;
+    min-height: 44px;
+    margin: -12px 0;
+    cursor: pointer;
+}
+
+.omnia-body input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    align-self: center;
+    transform: none;
+    accent-color: var(--omnia-accent);
+}
+
+.omnia-terms .pf-v5-c-check {
+    align-items: flex-start;
+}
+
+.omnia-terms input[type="checkbox"] {
+    align-self: flex-start;
+}
+
+.omnia-body .pf-v5-c-check__label {
+    font-size: 14px;
+    color: var(--omnia-text);
+    line-height: 1.45;
+}
+
+.omnia-terms .pf-v5-c-check__label {
+    margin: 0;
+}
+
+.omnia-terms input[type="checkbox"] {
+    margin-top: 2px;
+}
+
+/* ---------- Buttons ---------- */
+
+.omnia-body .pf-v5-c-button {
+    font-family: var(--omnia-font);
+    border-radius: var(--omnia-radius);
+}
+
+.omnia-body .pf-v5-c-button::after {
+    border-radius: var(--omnia-radius);
+}
+
+.omnia-body .pf-v5-c-button.pf-m-primary,
+.omnia-body .pf-v5-c-button.pf-m-secondary {
+    min-height: 48px;
+    padding: 10px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-block {
+    display: flex;
+    width: 100%;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-primary {
+    background: var(--omnia-accent);
+    color: var(--omnia-on-accent);
+    font-weight: 900;
+    border: 0;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-primary::after {
+    display: none;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-primary:hover {
+    background: var(--omnia-accent-hover);
+    color: var(--omnia-on-accent);
+    text-decoration: none;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-primary:active {
+    background: var(--omnia-accent-active);
+}
+
+.omnia-body .pf-v5-c-button.pf-m-primary:disabled,
+.omnia-body .pf-v5-c-button.pf-m-primary[aria-busy="true"] {
+    background: var(--omnia-accent);
+    color: var(--omnia-on-accent);
+    opacity: 0.7;
+    cursor: progress;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-secondary {
+    background: transparent;
+    color: var(--omnia-text);
+    font-weight: 400;
+    border: 1px solid var(--omnia-border-input);
+}
+
+.omnia-body .pf-v5-c-button.pf-m-secondary::after {
+    display: none;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-secondary:hover {
+    border-color: var(--omnia-accent);
+    color: var(--omnia-text);
+    background: transparent;
+    text-decoration: none;
+}
+
+.omnia-body .pf-v5-c-button.pf-m-link {
+    color: var(--omnia-link);
+}
+
+.omnia-body .pf-v5-c-form__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.omnia-body .pf-v5-c-form__actions > * {
+    margin: 0;
+}
+
+/* ---------- Login extras ---------- */
+
+.omnia-register {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.omnia-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--omnia-muted);
+}
+
+.omnia-divider::before,
+.omnia-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--omnia-border);
+}
+
+.omnia-switch {
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 15px;
+    color: var(--omnia-muted);
+}
+
+.omnia-switch a {
+    display: inline-block;
+    padding: 6px 0;
+}
+
+/* Turnstile: no space is reserved while it stays invisible */
+.omnia-turnstile {
+    margin: 0;
+}
+
+.omnia-turnstile .cf-turnstile:empty,
+.omnia-turnstile .g-recaptcha:empty {
+    display: none;
+}
+
+.omnia-turnstile__error {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--omnia-danger);
+}
+
+/* Registration: first and last name side by side on wider screens */
+@media (min-width: 420px) {
+    .omnia-register-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 12px;
+    }
+
+    .omnia-register-form > * {
+        grid-column: 1 / -1;
+    }
+
+    .omnia-register-form > .pf-v5-c-form__group:has(#firstName),
+    .omnia-register-form > .pf-v5-c-form__group:has(#lastName) {
+        grid-column: auto;
+    }
+}
+
+/* ---------- Alerts ---------- */
+
+.omnia-body .pf-v5-c-alert {
+    --pf-v5-c-alert--BoxShadow: none;
+    --pf-v5-c-alert--BackgroundColor: var(--omnia-info-soft);
+    --pf-v5-c-alert--BorderTopWidth: 0;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    margin: 0 0 20px;
+    background: var(--omnia-info-soft);
+    border: 1px solid transparent;
+    border-radius: var(--omnia-radius);
+    color: var(--omnia-text);
+    box-shadow: none;
+}
+
+.omnia-body .pf-v5-c-alert::before {
+    display: none;
+}
+
+.omnia-body .pf-v5-c-alert .pf-v5-c-alert__icon {
+    margin: 0;
+    color: var(--omnia-link);
+}
+
+.omnia-body .pf-v5-c-alert .pf-v5-c-alert__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--omnia-text);
+}
+
+.omnia-body .pf-v5-c-alert.pf-m-danger {
+    background: var(--omnia-danger-soft);
+    border-color: var(--omnia-danger);
+}
+
+.omnia-body .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+    color: var(--omnia-danger);
+}
+
+.omnia-body .pf-v5-c-alert.pf-m-success {
+    background: var(--omnia-success-soft);
+}
+
+.omnia-body .pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon {
+    color: var(--omnia-success);
+}
+
+.omnia-body .pf-v5-c-alert.pf-m-warning {
+    background: var(--omnia-warning-soft);
+}
+
+.omnia-body .pf-v5-c-alert.pf-m-warning .pf-v5-c-alert__icon {
+    color: var(--omnia-warning);
+}
+
+/* ---------- Other stock pages ---------- */
+
+.omnia-body hr {
+    border: 0;
+    border-top: 1px solid var(--omnia-border);
+}
+
+.omnia-body #kc-info,
+.omnia-info {
+    margin-top: 20px;
+    text-align: center;
+    color: var(--omnia-muted);
+    font-size: 14px;
+}
+
+.omnia-body .pf-v5-c-login__main-footer-band {
+    border: 0;
+    background: transparent;
+    padding: 16px 0 0;
+    text-align: center;
+}
+
+.omnia-body .pf-v5-c-tile,
+.omnia-body .pf-v5-c-data-list,
+.omnia-body .pf-v5-c-data-list__item {
+    background: var(--omnia-surface);
+    border-color: var(--omnia-border);
+    color: var(--omnia-text);
+    border-radius: var(--omnia-radius);
+}
+
+.omnia-body .pf-v5-c-tile.pf-m-selected {
+    border-color: var(--omnia-accent);
+}
+
+.omnia-body .pf-v5-c-clipboard-copy__expandable-content,
+.omnia-body code,
+.omnia-body pre {
+    background: var(--omnia-surface-soft);
+    color: var(--omnia-text);
+}
+
+.omnia-error .pf-v5-c-button {
+    margin-top: 8px;
+}
+
+/* OTP / recovery code fields: larger, spaced digits */
+.omnia-body input[autocomplete="one-time-code"],
+.omnia-body #otp,
+.omnia-body #totp {
+    font-size: 20px;
+    letter-spacing: 0.25em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 519px) {
+    .omnia-topbar {
+        height: 56px;
+    }
+
+    .omnia-logo img {
+        height: 30px;
+    }
+
+    .omnia-main {
+        padding: 24px 16px 24px;
+        align-items: stretch;
+    }
+
+    .omnia-body .omnia-card {
+        max-width: none;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .omnia-oneaccount {
+        max-width: none;
+    }
+}
