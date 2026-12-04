@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Updater
  * Description: Automatic stable-release updater for the WP OIDC Keycloak must-use integration.
- * Version: 0.6.34
+ * Version: 0.6.35
  * Author: OmniaTV
  * Author URI: https://omniatv.com/
  * Plugin URI: https://github.com/lstamellos/wp-oidc-keycloak-integration
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 
 final class WP_OIDC_Keycloak_Updater
 {
-    private const VERSION = '0.6.34';
+    private const VERSION = '0.6.35';
     private const REPOSITORY = 'lstamellos/wp-oidc-keycloak-integration';
     private const CRON_HOOK = 'wp_oidc_keycloak_check_for_updates';
     private const LOCK_OPTION = 'wp_oidc_keycloak_update_lock';
@@ -442,6 +442,78 @@ final class WP_OIDC_Keycloak_Updater
         return $archive;
     }
 
+    /**
+     * Extracts the release ZIP without depending on the global
+     * $wp_filesystem, which WP-Cron and WP-CLI do not initialise.
+     */
+    private static function extract_archive(
+        string $archive,
+        string $extractDir
+    ): void {
+        if (class_exists('ZipArchive')) {
+            $zip = new ZipArchive();
+            $opened = $zip->open($archive);
+
+            if ($opened !== true) {
+                throw new RuntimeException(
+                    'Release extraction failed: cannot open archive (code ' .
+                    (string) $opened .
+                    ').'
+                );
+            }
+
+            try {
+                for ($i = 0; $i < $zip->numFiles; $i++) {
+                    $name = (string) $zip->getNameIndex($i);
+                    $normalized = str_replace('\\', '/', $name);
+
+                    if (
+                        $normalized === '' ||
+                        $normalized[0] === '/' ||
+                        preg_match('#^[A-Za-z]:#', $normalized) ||
+                        preg_match('#(^|/)\.\.(/|$)#', $normalized)
+                    ) {
+                        throw new RuntimeException(
+                            'Release extraction failed: unsafe archive path.'
+                        );
+                    }
+                }
+
+                if (!$zip->extractTo($extractDir)) {
+                    throw new RuntimeException(
+                        'Release extraction failed: ZipArchive::extractTo error.'
+                    );
+                }
+            } finally {
+                $zip->close();
+            }
+
+            return;
+        }
+
+        global $wp_filesystem;
+
+        if (
+            !($wp_filesystem instanceof WP_Filesystem_Base) &&
+            (!WP_Filesystem() ||
+                !($wp_filesystem instanceof WP_Filesystem_Base))
+        ) {
+            throw new RuntimeException(
+                'Release extraction failed: ZipArchive is unavailable and ' .
+                'the WordPress filesystem could not be initialised.'
+            );
+        }
+
+        $result = unzip_file($archive, $extractDir);
+
+        if (is_wp_error($result)) {
+            throw new RuntimeException(
+                'Release extraction failed: ' .
+                $result->get_error_message()
+            );
+        }
+    }
+
     private static function install_archive(
         string $archive,
         string $version
@@ -461,14 +533,7 @@ final class WP_OIDC_Keycloak_Updater
         }
 
         try {
-            $result = unzip_file($archive, $extractDir);
-
-            if (is_wp_error($result)) {
-                throw new RuntimeException(
-                    'Release extraction failed: ' .
-                    $result->get_error_message()
-                );
-            }
+            self::extract_archive($archive, $extractDir);
 
             $packageDir = $extractDir . '/package';
             $manifestFile = $packageDir . '/release.json';
