@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.35
+ * Version: 0.6.36
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -756,6 +756,22 @@ final class WP_OIDC_Keycloak_Integration
             [self::class, 'filter_remember_me_cookie_expiration'],
             20,
             3
+        );
+
+        /*
+         * Open the Keycloak login page in the visitor's WordPress
+         * language. Keycloak ignores kc_locale on the first
+         * authorization request, but honours the standard OIDC
+         * ui_locales parameter.
+         */
+        add_filter(
+            'openid-connect-generic-auth-url',
+            [
+                self::class,
+                'add_ui_locales_to_authentication_url',
+            ],
+            20,
+            1
         );
 
         add_filter(
@@ -2168,6 +2184,41 @@ final class WP_OIDC_Keycloak_Integration
                 'Password login is disabled. Please sign in with OpenID Connect.',
                 'wp-oidc-keycloak-integration'
             )
+        );
+    }
+
+    /**
+     * Append the OIDC ui_locales parameter (el or en) to the
+     * Keycloak authorization URL, unless one is already present.
+     */
+    public static function add_ui_locales_to_authentication_url(
+        $url
+    ) {
+        if (!is_string($url) || $url === '') {
+            return $url;
+        }
+
+        $query = wp_parse_url($url, PHP_URL_QUERY);
+
+        if (is_string($query)) {
+            parse_str($query, $parameters);
+
+            if (isset($parameters['ui_locales'])) {
+                return $url;
+            }
+        }
+
+        $uiLocale = str_starts_with(
+            strtolower(determine_locale()),
+            'el'
+        )
+            ? 'el'
+            : 'en';
+
+        return add_query_arg(
+            'ui_locales',
+            $uiLocale,
+            $url
         );
     }
 
