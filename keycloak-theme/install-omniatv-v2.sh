@@ -97,7 +97,7 @@ cmd_install() {
     echo "Logo         : $logo"
     echo "Fonts        : ${regular:-none} ${black:-}"
     echo "Favicon      : ${favicon:-none}"
-    echo "Keycloak ($KC_SERVICE) will restart. Logins pause for about 10 to 30 seconds; signed-in users stay signed in."
+    echo "Keycloak ($KC_SERVICE) will restart. Logins pause for up to a minute; signed-in users stay signed in."
     confirm "Continue?"
 
     mkdir -p "$BACKUP_DIR"
