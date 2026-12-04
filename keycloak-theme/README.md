@@ -26,7 +26,7 @@ sudo ./keycloak-theme/install-omniatv-v2.sh rollback      # back to omniatv-them
 
 `install` backs up an existing `omniatv-v2` folder to `/root/keycloak-theme-backups/` and restarts Keycloak, because production caches themes. The other commands use `kcadm.sh` and ask for the master realm admin password; they do not restart anything. Settings such as `KC_HOME`, `KC_ADMIN_URL` and `KC_PUBLIC_URL` are listed at the top of the script.
 
-Without `kcadm`, the same switch is in the admin console: Clients → account-console → Settings → Login settings → Login theme.
+`kcadm` cannot sign in to an admin account that requires OTP. In that case, or without `kcadm`, make the same switch in the admin console: Clients → account-console → Settings → Login settings → Login theme.
 
 ## Local preview
 

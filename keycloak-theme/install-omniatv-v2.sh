@@ -140,7 +140,7 @@ kcadm_login() {
     say "Signing in to $KC_ADMIN_URL as $KC_ADMIN_USER (the password is asked by kcadm)"
     if ! "$kcadm" config credentials --config "$KCADM_CONFIG" --server "$KC_ADMIN_URL" \
             --realm master --user "$KC_ADMIN_USER"; then
-        die "kcadm sign-in failed. Try KC_ADMIN_URL=... or do the step in the admin console (see README)."
+        die "kcadm sign-in failed (an admin with OTP cannot use kcadm). Try KC_ADMIN_URL=... or do the step in the admin console (see README)."
     fi
 }
 
