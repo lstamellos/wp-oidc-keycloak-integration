@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.37
+ * Version: 0.6.38
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -4593,9 +4593,14 @@ final class WP_OIDC_Keycloak_Integration
             return 'woocommerce_native_credentials';
         }
 
+        /*
+         * On a Multisite subdirectory site the path is
+         * /<site>/wp-login.php, so compare the file name.
+         */
         $isWpLogin =
+            $pagenow === 'wp-loginphp' ||
             $pagenow === 'wp-login-php' ||
-            $path === '/wp-login.php';
+            basename($path) === 'wp-login.php';
 
         if ($isWpLogin) {
             if (

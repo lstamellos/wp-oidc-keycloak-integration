@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.38 — 2026-12-04
+
+- Recognise `wp-login.php` on Multisite subdirectory sites (`/<site>/wp-login.php`) as the login surface. The path was compared with `/wp-login.php` only (and `$pagenow` with a misspelt value), so on those sites direct-login redirection never ran, native credential POSTs were not rejected early, and with 0.6.37's lazy login URLs the sign-in link showed the WordPress login form instead of Keycloak.
+
 ## 0.6.37 — 2026-12-04
 
 - Lazy login URLs (`WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS`, enabled unless defined as false, active only with `WP_OIDC_KEYCLOAK_REDIRECT_DIRECT_LOGIN`): `wp_login_url()` returns the local `wp-login.php?redirect_to=…` dispatcher instead of a Keycloak authorization URL. Pages that show a sign-in link no longer create OIDC state while rendering, so page caches cannot serve one visitor's authorization request to others. Themes no longer need their own lazy sign-in endpoint.
