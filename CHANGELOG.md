@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Append the OIDC `ui_locales` parameter (`el` or `en`, from the WordPress locale) to Keycloak authorization URLs through the `openid-connect-generic-auth-url` filter, so English pages open the Keycloak login in English. Keycloak ignores `kc_locale` on the first authorization request. An existing `ui_locales` value is kept.
+
 ## 0.6.35 — 2026-12-04
 
 - Fix the self-updater failing with "Release extraction failed: could not access filesystem" under WP-Cron and WP-CLI: `unzip_file()` needs the global `$wp_filesystem`, which those contexts never initialise, so no release since the updater was introduced could install unattended.
