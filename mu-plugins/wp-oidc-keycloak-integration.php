@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.35
+ * Version: 0.6.36
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic

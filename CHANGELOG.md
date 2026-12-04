@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.36 — 2026-12-04
 
 - Append the OIDC `ui_locales` parameter (`el` or `en`, from the WordPress locale) to Keycloak authorization URLs through the `openid-connect-generic-auth-url` filter, so English pages open the Keycloak login in English. Keycloak ignores `kc_locale` on the first authorization request. An existing `ui_locales` value is kept.
 
