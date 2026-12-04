@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.34 — 2026-12-04
+
+- Propagate a Keycloak "Remember me" login to WordPress: OpenID Connect Generic otherwise always issues a browser-session auth cookie with a 2-day session, forcing frequent re-login even while the Keycloak session is alive.
+- Classify "Remember me" logins from the token response's `refresh_expires_in` and extend the auth cookie to `WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS` (default 365) only for those OIDC logins; native and ordinary OIDC logins are unchanged.
+- Enabled by default via `WP_OIDC_KEYCLOAK_HONOR_REMEMBER_ME` (define as false to disable) and only active when upstream token refresh is enabled.
+
 ## 0.6.33 — 2026-08-29
 
 - Add opt-in `WP_OIDC_KEYCLOAK_BLOCK_XMLRPC_AUTHENTICATION` enforcement through WordPress core's `xmlrpc_enabled` filter, disabling authenticated XML-RPC methods without removing the endpoint.
