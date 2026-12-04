@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.35 — 2026-12-04
+
+- Fix the self-updater failing with "Release extraction failed: could not access filesystem" under WP-Cron and WP-CLI: `unzip_file()` needs the global `$wp_filesystem`, which those contexts never initialise, so no release since the updater was introduced could install unattended.
+- Extract release archives with `ZipArchive` (rejecting absolute and `..` entry paths), falling back to an initialised `WP_Filesystem` + `unzip_file()` only when `ZipArchive` is unavailable.
+- Because the faulty updater cannot install its own fix, deployments still on 0.6.34 or earlier need this release installed once manually (e.g. with `scripts/install.sh`).
+
 ## 0.6.34 — 2026-12-04
 
 - Propagate a Keycloak "Remember me" login to WordPress: OpenID Connect Generic otherwise always issues a browser-session auth cookie with a 2-day session, forcing frequent re-login even while the Keycloak session is alive.
