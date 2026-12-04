@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.37 — 2026-12-04
+
+- Lazy login URLs (`WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS`, enabled unless defined as false, active only with `WP_OIDC_KEYCLOAK_REDIRECT_DIRECT_LOGIN`): `wp_login_url()` returns the local `wp-login.php?redirect_to=…` dispatcher instead of a Keycloak authorization URL. Pages that show a sign-in link no longer create OIDC state while rendering, so page caches cannot serve one visitor's authorization request to others. Themes no longer need their own lazy sign-in endpoint.
+- The default WooCommerce destinations (cart, My Account) are kept by putting them in the dispatcher's `redirect_to`.
+- Logins started from the dispatcher return to the front end with a one-time `wp_oidc_auth_return` marker. That page is sent with no-cache headers and `DONOTCACHEPAGE`, and the marker is removed from the visible URL. The previous child theme's `_omniatv_auth_return` marker is handled the same way.
+- The dispatcher's redirect to Keycloak is sent with no-cache headers.
+
 ## 0.6.36 — 2026-12-04
 
 - Append the OIDC `ui_locales` parameter (`el` or `en`, from the WordPress locale) to Keycloak authorization URLs through the `openid-connect-generic-auth-url` filter, so English pages open the Keycloak login in English. Keycloak ignores `kc_locale` on the first authorization request. An existing `ui_locales` value is kept.

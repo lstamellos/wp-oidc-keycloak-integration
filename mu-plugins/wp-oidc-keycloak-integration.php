@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.36
+ * Version: 0.6.37
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -100,6 +100,22 @@ final class WP_OIDC_Keycloak_Integration
      * a Keycloak "Remember me" login.
      */
     private static bool $rememberMeLoginInProgress = false;
+
+    /**
+     * Lazy login URLs (enabled unless defined as false). With direct
+     * wp-login.php redirection enabled, generated login URLs stay local
+     * dispatchers: no OIDC state is created merely by rendering a page,
+     * so cached pages never carry another visitor's authorization request.
+     */
+    private const LAZY_LOGIN_URLS_FLAG = 'WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS';
+
+    /**
+     * One-time marker added to the return URL of a login started from
+     * the local dispatcher. The first page after authentication then has
+     * a URL that no page cache holds, and is sent with no-cache headers.
+     */
+    private const AUTH_RETURN_PARAM = 'wp_oidc_auth_return';
+    private const LEGACY_AUTH_RETURN_PARAM = '_omniatv_auth_return';
 
     private const META_PREFIX = '_wp_oidc_keycloak_';
     private const LEGACY_META_PREFIX = '_omniatv_keycloak_';
@@ -661,6 +677,22 @@ final class WP_OIDC_Keycloak_Integration
             1
         );
 
+        /*
+         * The first page after a login started from the local
+         * dispatcher is never cached and drops its one-time marker.
+         */
+        add_action(
+            'template_redirect',
+            [self::class, 'auth_return_no_cache'],
+            0
+        );
+
+        add_action(
+            'wp_footer',
+            [self::class, 'auth_return_clean_url'],
+            1000
+        );
+
         add_filter(
             'authenticate',
             [self::class, 'block_native_authentication'],
@@ -1037,6 +1069,88 @@ final class WP_OIDC_Keycloak_Integration
     }
 
     /**
+     * Report whether generated login URLs stay local dispatchers.
+     *
+     * Only possible while direct wp-login.php redirection is enabled,
+     * since that is what turns a visit to the local URL into the OIDC
+     * flow. Enabled unless WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS is false.
+     */
+    public static function lazy_login_urls_enabled(): bool
+    {
+        if (!self::direct_login_redirect_enabled()) {
+            return false;
+        }
+
+        return !defined(self::LAZY_LOGIN_URLS_FLAG) ||
+            constant(self::LAZY_LOGIN_URLS_FLAG) === true;
+    }
+
+    /**
+     * Add the one-time return marker to a front-end destination.
+     */
+    private static function with_auth_return_marker(
+        string $redirectTo
+    ): string {
+        $path = (string) wp_parse_url($redirectTo, PHP_URL_PATH);
+
+        if (
+            str_contains($path, '/wp-admin/') ||
+            str_ends_with($path, '/wp-login.php')
+        ) {
+            return $redirectTo;
+        }
+
+        return add_query_arg(
+            self::AUTH_RETURN_PARAM,
+            wp_generate_password(12, false, false),
+            remove_query_arg(
+                [self::AUTH_RETURN_PARAM, self::LEGACY_AUTH_RETURN_PARAM],
+                $redirectTo
+            )
+        );
+    }
+
+    private static function is_auth_return_request(): bool
+    {
+        return is_user_logged_in() && (
+            isset($_GET[self::AUTH_RETURN_PARAM]) ||
+            isset($_GET[self::LEGACY_AUTH_RETURN_PARAM])
+        );
+    }
+
+    /**
+     * Never let a page cache keep the first page after authentication.
+     */
+    public static function auth_return_no_cache(): void
+    {
+        if (!self::is_auth_return_request()) {
+            return;
+        }
+
+        if (!defined('DONOTCACHEPAGE')) {
+            define('DONOTCACHEPAGE', true);
+        }
+
+        nocache_headers();
+    }
+
+    /**
+     * Remove the marker from the visible URL without another request.
+     */
+    public static function auth_return_clean_url(): void
+    {
+        if (!self::is_auth_return_request()) {
+            return;
+        }
+
+        printf(
+            "<script>try{var u=new URL(location.href);u.searchParams.delete(%s);u.searchParams.delete(%s);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}</script>\n",
+            wp_json_encode(self::AUTH_RETURN_PARAM),
+            wp_json_encode(self::LEGACY_AUTH_RETURN_PARAM)
+        );
+    }
+
+    /**
      * Replace WordPress-generated interactive login URLs
      * with an OIDC authorization URL.
      *
@@ -1075,6 +1189,19 @@ final class WP_OIDC_Keycloak_Integration
         if ($redirectTo === '') {
             $redirectTo =
                 self::default_login_redirect_for_request();
+        }
+
+        /*
+         * Lazy: keep the local wp-login.php URL. Visiting it starts the
+         * OIDC flow (maybe_redirect_direct_login), with the same
+         * destination and re-authentication request.
+         */
+        if (self::lazy_login_urls_enabled()) {
+            return add_query_arg(
+                'redirect_to',
+                rawurlencode(self::safe_local_redirect($redirectTo)),
+                $loginUrl
+            );
         }
 
         $authenticationUrl =
@@ -1926,6 +2053,8 @@ final class WP_OIDC_Keycloak_Integration
             )
             : admin_url();
 
+        $redirectTo = self::with_auth_return_marker($redirectTo);
+
         $authenticationUrl =
             self::authentication_url($redirectTo);
 
@@ -1945,6 +2074,9 @@ final class WP_OIDC_Keycloak_Integration
                 $authenticationUrl
             );
         }
+
+        /* The redirect carries a fresh OIDC state: never cache it. */
+        nocache_headers();
 
         wp_safe_redirect($authenticationUrl);
         exit;

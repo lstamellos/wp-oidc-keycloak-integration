@@ -59,6 +59,7 @@ The following feature flags are available as server-side WordPress constants:
 
 ```php
 define('WP_OIDC_KEYCLOAK_FILTER_LOGIN_URLS', true);
+define('WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS', true);
 define('WP_OIDC_KEYCLOAK_REDIRECT_DIRECT_LOGIN', true);
 define('WP_OIDC_KEYCLOAK_BLOCK_NATIVE_AUTHENTICATION', true);
 define('WP_OIDC_KEYCLOAK_BLOCK_XMLRPC_AUTHENTICATION', false);
@@ -67,6 +68,8 @@ define('WP_OIDC_KEYCLOAK_LOGIN_AUDIT', false);
 define('WP_OIDC_KEYCLOAK_HONOR_REMEMBER_ME', true);
 define('WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS', 365);
 ```
+
+`WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS` is enabled unless defined as false, and applies only while `WP_OIDC_KEYCLOAK_REDIRECT_DIRECT_LOGIN` is enabled. With both on, `wp_login_url()` returns the local `wp-login.php?redirect_to=…` dispatcher instead of a Keycloak authorization URL, so rendering a page creates no OIDC state and a cached page never hands one visitor's authorization request to another. Visiting the dispatcher starts the flow. The first front-end page after that login carries a one-time `wp_oidc_auth_return` marker: it is sent with no-cache headers (and `DONOTCACHEPAGE`), and the marker is removed from the visible URL. With `WP_OIDC_KEYCLOAK_LAZY_LOGIN_URLS` false, `WP_OIDC_KEYCLOAK_FILTER_LOGIN_URLS` keeps generating authorization URLs as before.
 
 `WP_OIDC_KEYCLOAK_HONOR_REMEMBER_ME` is enabled unless defined as false. When the user ticks "Remember me" in Keycloak, the WordPress auth cookie becomes persistent for `WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS` days (default 365, maximum 3650) instead of a browser-session cookie with a 2-day token. A login counts as "Remember me" when the token response's `refresh_expires_in` exceeds `WP_OIDC_KEYCLOAK_REMEMBER_ME_MIN_REFRESH_SECONDS` (default 43200); set it above the realm's ordinary SSO idle timeout and below its "Remember me" idle timeout. The feature is active only when token refresh is enabled in OpenID Connect Generic, so ending the Keycloak session (logout elsewhere, idle or maximum lifetime, disabled account) still ends the WordPress session at the next token refresh.
 
