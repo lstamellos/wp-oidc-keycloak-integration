@@ -11,7 +11,7 @@
 #   KC_HOME        Keycloak install dir            (default /opt/keycloak-26.7.2)
 #   KC_SERVICE     systemd unit                    (default keycloak)
 #   KC_PUBLIC_URL  public URL, used for the check  (default: hostname= from conf/keycloak.conf)
-#   KC_ADMIN_URL   URL kcadm talks to              (default http://127.0.0.1:8080)
+#   KC_ADMIN_URL   URL kcadm talks to              (default http://127.0.0.1:8180)
 #   KC_ADMIN_USER  master realm admin user         (asked if empty; password is always asked)
 #   KC_REALM       realm                           (default omniatv)
 #   OLD_THEME      current theme, source of fonts/logo and rollback target (default omniatv-theme-dev)
@@ -25,7 +25,7 @@ SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/$THEME"
 KC_HOME="${KC_HOME:-/opt/keycloak-26.7.2}"
 KC_SERVICE="${KC_SERVICE:-keycloak}"
 KC_PUBLIC_URL="${KC_PUBLIC_URL:-}"
-KC_ADMIN_URL="${KC_ADMIN_URL:-http://127.0.0.1:8080}"
+KC_ADMIN_URL="${KC_ADMIN_URL:-http://127.0.0.1:8180}"
 KC_ADMIN_USER="${KC_ADMIN_USER:-}"
 KC_REALM="${KC_REALM:-omniatv}"
 OLD_THEME="${OLD_THEME:-omniatv-theme-dev}"
