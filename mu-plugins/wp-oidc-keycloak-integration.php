@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.38
+ * Version: 0.6.39
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -921,6 +921,13 @@ final class WP_OIDC_Keycloak_Integration
                 'block_woocommerce_identity_mutation',
             ],
             100,
+            2
+        );
+
+        add_filter(
+            'gettext_woocommerce',
+            [self::class, 'filter_woocommerce_dashboard_text'],
+            10,
             2
         );
 
@@ -4145,6 +4152,46 @@ final class WP_OIDC_Keycloak_Integration
     }
 
     /**
+     * WooCommerce's My Account dashboard invites the user to edit their
+     * password there. Passwords are changed in Keycloak, so drop that part.
+     *
+     * @param string $translation Translated text.
+     * @param string $text        Source text.
+     */
+    public static function filter_woocommerce_dashboard_text(
+        mixed $translation,
+        mixed $text
+    ): mixed {
+        if (
+            !is_string($text) ||
+            !str_starts_with($text, 'From your account dashboard you can view your') ||
+            !str_contains($text, 'edit your password and account details')
+        ) {
+            return $translation;
+        }
+
+        $shipping = str_contains($text, 'shipping and billing addresses');
+
+        if (str_starts_with(strtolower(determine_locale()), 'el')) {
+            return 'Από τον πίνακα ελέγχου του λογαριασμού σας μπορείτε να δείτε τις <a href="%1$s">πρόσφατες παραγγελίες</a> σας, να διαχειριστείτε '
+                . ($shipping
+                    ? 'τις <a href="%2$s">διευθύνσεις αποστολής και χρέωσης</a>'
+                    : 'τη <a href="%2$s">διεύθυνση χρέωσης</a>')
+                . ' και να <a href="%3$s">επεξεργαστείτε τα στοιχεία του λογαριασμού σας</a>.';
+        }
+
+        if (!str_starts_with(strtolower(determine_locale()), 'en')) {
+            return $translation;
+        }
+
+        return 'From your account dashboard you can view your <a href="%1$s">recent orders</a>, manage your '
+            . ($shipping
+                ? '<a href="%2$s">shipping and billing addresses</a>'
+                : '<a href="%2$s">billing address</a>')
+            . ', and <a href="%3$s">edit your account details</a>.';
+    }
+
+    /**
      * The WooCommerce profile form remains responsible for first name,
      * last name and display name. Login email is not a WooCommerce-required
      * field because it is managed exclusively by Keycloak.
@@ -4398,26 +4445,23 @@ final class WP_OIDC_Keycloak_Integration
 
             .wp-oidc-keycloak-authority {
                 box-sizing: border-box;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
                 margin: 1.5rem 0;
-                padding: 1.25rem;
-                border: 1px solid rgba(0, 0, 0, 0.15);
+                padding: 1rem 1.25rem;
+                border: 1px solid rgba(128, 128, 128, 0.35);
                 border-radius: 4px;
             }
 
-            .wp-oidc-keycloak-authority legend {
-                padding: 0 0.35rem;
-                font-weight: 600;
-            }
-
-            .wp-oidc-keycloak-authority__actions {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 0.75rem;
-                margin: 0.75rem 0 0;
+            .wp-oidc-keycloak-authority p {
+                margin: 0;
             }
 
             .wp-oidc-keycloak-authority__email {
-                margin-bottom: 0.75rem;
+                overflow-wrap: anywhere;
             }
             '
         );

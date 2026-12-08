@@ -27,21 +27,9 @@ $passwordActionUrl =
         )
         : '';
 
-$emailLabel = $isEnglish
-    ? 'Login email address'
-    : 'Διεύθυνση email σύνδεσης';
-
-$emailDescription = $isEnglish
-    ? 'Your login email is fixed and cannot be changed from the account interface.'
-    : 'Η διεύθυνση email σύνδεσης είναι σταθερή και δεν μπορεί να αλλάξει από τη διαχείριση λογαριασμού.';
-
-$securityLegend = $isEnglish
-    ? 'Account security'
-    : 'Ασφάλεια λογαριασμού';
-
-$passwordDescription = $isEnglish
-    ? 'Your password is managed by the central identity service and is not stored or changed through WooCommerce.'
-    : 'Ο κωδικός πρόσβασης διαχειρίζεται από το κεντρικό σύστημα ταυτότητας και δεν αποθηκεύεται ή αλλάζει μέσω WooCommerce.';
+$signInLabel = $isEnglish
+    ? 'Sign-in email'
+    : 'Email σύνδεσης';
 
 $passwordButton = $isEnglish
     ? 'Change password'
@@ -127,29 +115,13 @@ do_action('woocommerce_before_edit_account_form');
 
     <?php do_action('woocommerce_edit_account_form_fields'); ?>
 
-    <fieldset class="wp-oidc-keycloak-authority omniatv-keycloak-authority">
-        <legend><?php echo esc_html($securityLegend); ?></legend>
+    <div class="clear"></div>
 
-        <p class="woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wp-oidc-keycloak-authority__email omniatv-keycloak-authority__email">
-            <label for="omniatv_account_email">
-                <?php echo esc_html($emailLabel); ?>
-            </label>
-            <input
-                type="email"
-                class="woocommerce-Input woocommerce-Input--email input-text"
-                id="omniatv_account_email"
-                value="<?php echo esc_attr($user->user_email); ?>"
-                readonly
-                disabled
-                autocomplete="email"
-            />
+    <div class="wp-oidc-keycloak-authority omniatv-keycloak-authority">
+        <p class="wp-oidc-keycloak-authority__email omniatv-keycloak-authority__email">
+            <?php echo esc_html($signInLabel); ?>:
+            <strong id="omniatv_account_email"><?php echo esc_html($user->user_email); ?></strong>
         </p>
-
-        <p><?php echo esc_html($emailDescription); ?></p>
-
-        <hr />
-
-        <p><?php echo esc_html($passwordDescription); ?></p>
 
         <?php if ($passwordActionUrl !== '') : ?>
             <p class="wp-oidc-keycloak-authority__actions omniatv-keycloak-authority__actions">
@@ -160,7 +132,7 @@ do_action('woocommerce_before_edit_account_form');
         <?php else : ?>
             <p><?php echo esc_html($unavailable); ?></p>
         <?php endif; ?>
-    </fieldset>
+    </div>
 
     <?php do_action('woocommerce_edit_account_form'); ?>
 
