@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.40 — 2026-12-08
+
+- Links to services with per-user access. Services are registered with the `wp_oidc_keycloak_services` filter (claim, optional required value, label, URL); each sign-in records network-wide which of them the account's claims grant, and the `wp_oidc_keycloak_user_service_links` filter returns the current user's links. Nothing changes until a service is registered.
+
 ## 0.6.39 — 2026-12-08
 
 - Simplify the WooCommerce account form: the disabled email field and the long explanations are replaced by one line with the sign-in email and the password-change button.
