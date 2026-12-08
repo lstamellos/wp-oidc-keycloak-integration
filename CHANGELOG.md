@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.39 — 2026-12-08
+
+- Simplify the WooCommerce account form: the disabled email field and the long explanations are replaced by one line with the sign-in email and the password-change button.
+- Drop "edit your password" from the WooCommerce My Account dashboard text (English and Greek), since passwords are changed in Keycloak.
+
 ## 0.6.38 — 2026-12-04
 
 - Recognise `wp-login.php` on Multisite subdirectory sites (`/<site>/wp-login.php`) as the login surface. The path was compared with `/wp-login.php` only (and `$pagenow` with a misspelt value), so on those sites direct-login redirection never ran, native credential POSTs were not rejected early, and with 0.6.37's lazy login URLs the sign-in link showed the WordPress login form instead of Keycloak.
