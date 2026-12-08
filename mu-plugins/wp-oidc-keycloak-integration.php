@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.38
+ * Version: 0.6.39
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -199,6 +199,10 @@ final class WP_OIDC_Keycloak_Integration
         'omniatv_keycloak_email_change_disabled';
     private const ERROR_PASSWORD_CHANGE_DISABLED =
         'omniatv_keycloak_password_change_disabled';
+
+    /* Keys of the configured services the user's last sign-in granted. */
+    private const META_USER_SERVICES =
+        '_wp_oidc_keycloak_services';
 
     private static string $dependencyError = '';
 
@@ -520,6 +524,24 @@ final class WP_OIDC_Keycloak_Integration
 
     public static function bootstrap(): void
     {
+        /*
+         * Links to services with per-user access: each sign-in records
+         * which configured services the account's claims grant.
+         */
+        add_action(
+            'openid-connect-generic-update-user-using-current-claim',
+            [self::class, 'store_user_services'],
+            10,
+            2
+        );
+
+        add_filter(
+            'wp_oidc_keycloak_user_service_links',
+            [self::class, 'filter_user_service_links'],
+            10,
+            1
+        );
+
         add_action(
             'init',
             [self::class, 'audit_current_login_surface'],
@@ -7790,6 +7812,138 @@ final class WP_OIDC_Keycloak_Integration
             . 'κεντρικού λογαριασμού. '
             . 'Δεν καταχωρίστηκε παραγγελία. '
             . 'Παρακαλούμε δοκιμάστε ξανά.';
+    }
+
+    /**
+     * Services registered through the `wp_oidc_keycloak_services` filter.
+     * Incomplete entries and non-HTTP URLs are ignored.
+     *
+     * @return array<array{claim:string,label:string,url:string,value?:scalar}>
+     */
+    private static function configured_services(): array
+    {
+        $services = apply_filters('wp_oidc_keycloak_services', []);
+
+        if (!is_array($services)) {
+            return [];
+        }
+
+        return array_filter(
+            $services,
+            static function ($service): bool {
+                if (!is_array($service)) {
+                    return false;
+                }
+
+                foreach (['claim', 'label', 'url'] as $field) {
+                    if (
+                        !is_string($service[$field] ?? null) ||
+                        $service[$field] === ''
+                    ) {
+                        return false;
+                    }
+                }
+
+                return preg_match('~^https?://~i', $service['url']) === 1;
+            }
+        );
+    }
+
+    /**
+     * Without a required value, any non-empty claim other than false grants
+     * the service. With one, the claim must equal it or, for list claims such
+     * as groups or roles, contain it.
+     */
+    private static function claim_grants_service(
+        mixed $claim,
+        mixed $required
+    ): bool {
+        $values = array_map(
+            'strval',
+            array_filter(
+                (array) $claim,
+                static fn($value): bool =>
+                    is_scalar($value) &&
+                    $value !== false &&
+                    $value !== ''
+            )
+        );
+
+        if ($required === null) {
+            return $values !== [];
+        }
+
+        return is_scalar($required) &&
+            in_array((string) $required, $values, true);
+    }
+
+    /**
+     * Record, network-wide, which services the current claims grant.
+     *
+     * @param mixed $user       Authenticating WordPress user.
+     * @param mixed $user_claim Claims returned by the identity provider.
+     */
+    public static function store_user_services(
+        mixed $user,
+        mixed $user_claim
+    ): void {
+        if (!$user instanceof WP_User || !is_array($user_claim)) {
+            return;
+        }
+
+        $granted = [];
+
+        foreach (self::configured_services() as $key => $service) {
+            if (
+                self::claim_grants_service(
+                    $user_claim[$service['claim']] ?? null,
+                    $service['value'] ?? null
+                )
+            ) {
+                $granted[] = (string) $key;
+            }
+        }
+
+        if ($granted === []) {
+            delete_user_meta($user->ID, self::META_USER_SERVICES);
+            return;
+        }
+
+        update_user_meta($user->ID, self::META_USER_SERVICES, $granted);
+    }
+
+    /**
+     * Append the current user's services to a list of links, for themes and
+     * plugins. A link only helps the user find the service: the service and
+     * the identity provider still decide who may use it.
+     *
+     * @param mixed $links List of arrays with `label` and `url`.
+     */
+    public static function filter_user_service_links(mixed $links): array
+    {
+        $links = is_array($links) ? $links : [];
+        $userId = get_current_user_id();
+
+        if ($userId <= 0) {
+            return $links;
+        }
+
+        $granted = (array) get_user_meta(
+            $userId,
+            self::META_USER_SERVICES,
+            true
+        );
+
+        foreach (self::configured_services() as $key => $service) {
+            if (in_array((string) $key, $granted, true)) {
+                $links[] = [
+                    'label' => $service['label'],
+                    'url' => $service['url'],
+                ];
+            }
+        }
+
+        return $links;
     }
 
 }

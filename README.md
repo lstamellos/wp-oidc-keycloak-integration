@@ -78,6 +78,32 @@ define('WP_OIDC_KEYCLOAK_REMEMBER_ME_DAYS', 365);
 
 For upgrades from pre-generic builds, the five `OMNIATV_KEYCLOAK_*` feature constants and the two updater configuration constants documented in `MIGRATION.md` remain supported as fallbacks. If a canonical `WP_OIDC_KEYCLOAK_*` constant is defined, it takes precedence. New deployments should use only the generic names.
 
+## Links to services with per-user access
+
+When only some accounts may use another application of the same identity provider, WordPress can show them a link to it. Add a protocol mapper to the WordPress client in Keycloak that puts the deciding user attribute, role or group in **userinfo**, then register the service:
+
+```php
+add_filter('wp_oidc_keycloak_services', static function (array $services): array {
+    // Any non-empty value of the claim grants the link.
+    $services['files'] = [
+        'claim' => 'files_uid',
+        'label' => 'Files',
+        'url'   => 'https://files.example.org/',
+    ];
+    // Or require a value, also inside a list claim such as groups or roles.
+    $services['wiki'] = [
+        'claim' => 'groups',
+        'value' => 'wiki-users',
+        'label' => 'Wiki',
+        'url'   => 'https://wiki.example.org/',
+    ];
+
+    return $services;
+});
+```
+
+A theme or plugin reads the current user's links with `apply_filters('wp_oidc_keycloak_user_service_links', [])`, which returns `label` and `url` pairs. Access is recorded at each sign-in, so a change in Keycloak shows after the user's next login. The link grants nothing: the service and Keycloak still decide who may enter.
+
 ## Auto-update model
 
 WordPress does not use its normal plugin updater for must-use plugins, so this project ships a separate MU updater.

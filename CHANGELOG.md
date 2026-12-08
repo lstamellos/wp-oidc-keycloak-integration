@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.39 — 2026-12-08
+
+- Links to services with per-user access. Services are registered with the `wp_oidc_keycloak_services` filter (claim, optional required value, label, URL); each sign-in records network-wide which of them the account's claims grant, and the `wp_oidc_keycloak_user_service_links` filter returns the current user's links. Nothing changes until a service is registered.
+
 ## 0.6.38 — 2026-12-04
 
 - Recognise `wp-login.php` on Multisite subdirectory sites (`/<site>/wp-login.php`) as the login surface. The path was compared with `/wp-login.php` only (and `$pagenow` with a misspelt value), so on those sites direct-login redirection never ran, native credential POSTs were not rejected early, and with 0.6.37's lazy login URLs the sign-in link showed the WordPress login form instead of Keycloak.
