@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP OIDC Keycloak Integration
  * Description: Keycloak/OIDC account-authority integration for WordPress and WooCommerce.
- * Version: 0.6.40
+ * Version: 0.6.41
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * Requires Plugins: daggerhart-openid-connect-generic
@@ -4104,13 +4104,16 @@ final class WP_OIDC_Keycloak_Integration
             }
 
             /*
-             * Native WooCommerce operation:
+             * Native WooCommerce operation (WooCommerce 11.3.0+
+             * requires the proven email as the second argument and
+             * silently skips verification without it):
              * persist verification state and fire the standard
              * verified event, whose core listener reconciles
              * past guest orders for this customer email.
              */
             $service->mark_verified(
-                $userId
+                $userId,
+                $accountEmail
             );
         } catch (Throwable $exception) {
             /*
