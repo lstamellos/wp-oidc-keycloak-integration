@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.41 — 2026-12-11
+
+- Fix the WooCommerce email-verification sync on WooCommerce 11.3.0+. `EmailVerificationService::mark_verified()` now requires the proven email as its second argument and skips verification without it, so since 11.3.0 no Keycloak user was marked verified. Customers were asked on My Account > Orders to confirm their email with a WordPress password they do not have. The sync now passes the account email, so the standard verified event also links past guest orders.
+
 ## 0.6.40 — 2026-12-08
 
 - Links to services with per-user access. Services are registered with the `wp_oidc_keycloak_services` filter (claim, optional required value, label, URL); each sign-in records network-wide which of them the account's claims grant, and the `wp_oidc_keycloak_user_service_links` filter returns the current user's links. Nothing changes until a service is registered.
