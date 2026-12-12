@@ -287,7 +287,7 @@
       <@loginFooter.content/>
   </div>
 
-  <p class="omnia-oneaccount">${msg("omniaOneAccount")}</p>
+  <p class="omnia-oneaccount">${kcSanitize(msg("omniaOneAccount"))?no_esc}</p>
 </main>
 
 <footer class="omnia-footer">

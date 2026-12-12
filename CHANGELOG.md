@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.42 — 2026-12-12
+
+- Keycloak login theme omniatv-v2: the "one account" line no longer mentions Cloud. It now reads "Ένας λογαριασμός για τον ιστότοπο, την κοινότητα και τα βίντεο του OmniaTV." (and the English equivalent), with each of those three words linking to the website, community and video sites. `scripts/validate.sh` allows the public video URL on that one message line only.
+
 ## 0.6.41 — 2026-12-11
 
 - Fix the WooCommerce email-verification sync on WooCommerce 11.3.0+. `EmailVerificationService::mark_verified()` now requires the proven email as its second argument and skips verification without it, so since 11.3.0 no Keycloak user was marked verified. Customers were asked on My Account > Orders to confirm their email with a WordPress password they do not have. The sync now passes the account email, so the standard verified event also links past guest orders.

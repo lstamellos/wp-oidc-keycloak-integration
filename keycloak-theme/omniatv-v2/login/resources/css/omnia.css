@@ -270,6 +270,16 @@ body.omnia-body {
     color: var(--omnia-muted);
 }
 
+.omnia-body .omnia-oneaccount a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.omnia-body .omnia-oneaccount a:hover {
+    color: var(--omnia-text);
+}
+
 /* Footer */
 .omnia-footer {
     flex-shrink: 0;
