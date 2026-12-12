@@ -2,7 +2,7 @@
 
 ## 0.6.42 — 2026-12-12
 
-- Keycloak login theme omniatv-v2: the "one account" line no longer mentions Cloud. It now reads "Ένας λογαριασμός για τον ιστότοπο, την κοινότητα και τα βίντεο του OmniaTV." (and the English equivalent), with each of those three words linking to the website, community and video sites. `scripts/validate.sh` allows the public video URL on that one message line only.
+- Keycloak login theme omniatv-v2: the "one account" line no longer mentions Cloud. It now reads "Ένας λογαριασμός για τον ιστότοπο, την κοινότητα και τα βίντεο του OmniaTV." (and the English equivalent), with each of those three words linking to the website, community and video sites. `scripts/validate.sh` allows the public video URL on that one message line only. The username hint on the register page now reads "Εμφανίζεται στα σχόλιά σας και αλλού. Δεν αλλάζει αργότερα." (English: "Shown in your comments and elsewhere. It cannot be changed later.").
 
 ## 0.6.41 — 2026-12-11
 
