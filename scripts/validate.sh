@@ -101,8 +101,14 @@ for path in scan_paths:
     except UnicodeDecodeError:
         continue
     for lineno, line in enumerate(text.splitlines(), 1):
+        # The public video link shown on the login theme's "one account" line is
+        # intentional; only that exact URL, only in the theme message bundles.
+        check = line
+        if 'keycloak-theme' in path.parts and path.suffix == '.properties' \
+                and line.startswith('omniaOneAccount='):
+            check = line.replace('https://video.omniatv.com"', '"')
         for token in deployment_forbidden:
-            if token in line:
+            if token in check:
                 violations.append((path, lineno, f'deployment value {token!r}', line))
         if 'get_current_blog_id() === ' in line or 'get_current_blog_id()===' in line:
             violations.append((path, lineno, 'hard-coded blog-id language contract', line))
